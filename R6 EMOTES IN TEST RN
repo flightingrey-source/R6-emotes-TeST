@@ -1,0 +1,113 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "R6AnimGui"
+screenGui.ResetOnSpawn = false
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 400, 0, 220)
+frame.Position = UDim2.new(0.5, -200, 0.5, -110)
+frame.BackgroundColor3 = Color3.fromRGB(255, 255, 0)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+-- Top Label
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 40)
+title.Position = UDim2.new(0, 20, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "MostEmptyEmptyEmpty _R6 ANIMS"
+title.TextColor3 = Color3.fromRGB(0,0,0)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 22
+title.Parent = frame
+
+-- X Button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 32, 0, 32)
+closeBtn.Position = UDim2.new(1, -36, 0, 4)
+closeBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+closeBtn.Font = Enum.Font.SourceSansBold
+closeBtn.TextSize = 22
+closeBtn.Parent = frame
+
+-- Clean Groove Button
+local grooveBtn = Instance.new("TextButton")
+grooveBtn.Size = UDim2.new(0, 220, 0, 60)
+grooveBtn.Position = UDim2.new(0.5, -110, 0.5, -30)
+grooveBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+grooveBtn.Text = "Clean Groove"
+grooveBtn.TextColor3 = Color3.fromRGB(255,255,255)
+grooveBtn.Font = Enum.Font.SourceSansBold
+grooveBtn.TextSize = 28
+grooveBtn.Parent = frame
+
+-- Error Label (hidden by default)
+local errorLabel = Instance.new("TextLabel")
+errorLabel.Size = UDim2.new(1, 0, 0, 40)
+errorLabel.Position = UDim2.new(0, 0, 1, -40)
+errorLabel.BackgroundTransparency = 1
+errorLabel.Text = ""
+errorLabel.TextColor3 = Color3.fromRGB(255,0,0)
+errorLabel.Font = Enum.Font.SourceSansBold
+errorLabel.TextSize = 22
+errorLabel.Visible = false
+errorLabel.Parent = frame
+
+-- Dragging logic (for compatibility)
+local dragging = false
+local dragInput, mousePos, framePos
+
+frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        mousePos = input.Position
+        framePos = frame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+frame.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - mousePos
+        frame.Position = UDim2.new(framePos.X.Scale, framePos.X.Offset + delta.X, framePos.Y.Scale, framePos.Y.Offset + delta.Y)
+    end
+end)
+
+-- Close GUI
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+-- Play Animation or Show Error
+grooveBtn.MouseButton1Click:Connect(function()
+    errorLabel.Visible = false
+    local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        if humanoid.RigType == Enum.HumanoidRigType.R6 then
+            local anim = Instance.new("Animation")
+            anim.AnimationId = "rbxassetid://75386096254311"
+            local track = humanoid:LoadAnimation(anim)
+            track:Play()
+        else
+            errorLabel.Text = "Error not R6 bodytype"
+            errorLabel.Visible = true
+        end
+    end
+end)
+
+-- Parent GUI to PlayerGui
+screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
